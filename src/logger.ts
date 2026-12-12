@@ -47,6 +47,7 @@ import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { timedEventManager } from "#app/global-event-manager";
 import { BiomeLinks } from "#types/biomes";
 import { getEncounterPokemonLevelForWave, STANDARD_ENCOUNTER_BOOSTED_LEVEL_MODIFIER } from "#mystery-encounters/encounter-pokemon-utils";
+import Phaser from "phaser";
 
 /*
 SECTIONS
