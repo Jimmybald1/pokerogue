@@ -168,7 +168,7 @@ export class TitlePhase extends Phase {
       { // Pathing tool option
         label: "Scouting",
         handler: () => {
-          globalScene.ui.showText("Encounter Scouting", null, () => LoggerTools.InitScouting(0));
+          globalScene.ui.showText("Encounter Scouting", { callback: () => LoggerTools.InitScouting(0) });
           return true;
         }
       },
@@ -228,7 +228,7 @@ export class TitlePhase extends Phase {
               }
             }
           );
-          globalScene.ui.showText("Shop Scouting", null, () => globalScene.ui.setOverlayMode(UiMode.OPTION_SELECT, { options: shopOptions }));
+          globalScene.ui.showText("Shop Scouting", { callback: () => globalScene.ui.setOverlayMode(UiMode.OPTION_SELECT, { options: shopOptions }) });
           return true;
         }
       },
@@ -521,7 +521,7 @@ export class TitlePhase extends Phase {
         return true;
       }
     });
-    globalScene.ui.showText("Export, rename, or delete logs.", null, () => globalScene.ui.setOverlayMode(UiMode.OPTION_SELECT, { options: options }));
+    globalScene.ui.showText("Export, rename, or delete logs.", { callback: () => globalScene.ui.setOverlayMode(UiMode.OPTION_SELECT, { options: options }) });
     return true;
   }
 }

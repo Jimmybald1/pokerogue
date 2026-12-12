@@ -2004,16 +2004,42 @@ function GenerateBattle(nolog: boolean = false, trackTeleport: boolean = true) {
         encounterList.push(`Wave: ${globalScene.currentBattle.waveIndex} Biome: ${getBiomeEnumName(globalScene.arena.biomeId)} Trainer: ${battle.trainer.config.name}`);
       }
 
-      battle.enemyLevels?.forEach((level, e) => {
-        if (battle.battleType === BattleType.TRAINER) {
-          const trainer = battle.trainer;
-          const config = trainer?.config;
-          const isDoubleTrainer = !!config?.trainerTypeDouble && trainer?.isDouble() && !config.doubleOnly;
-          battle.enemyParty[e] = battle.trainer?.genPartyMember(e, level, isDoubleTrainer ?? false, true)!;
+      if (battle.battleType === BattleType.TRAINER) {
+        const trainer = battle.trainer!;
+        const config = trainer.config;
+        const isDoubleTrainer = !!config.trainerTypeDouble && trainer.isDouble() && !config.doubleOnly;
+        const template = trainer.getPartyTemplate();
+        const leftoverIndices: number[] = [];
+
+        // Generate static members first
+        if (isDoubleTrainer) {
+          battle.enemyLevels?.forEach((level, i) => {
+            battle.enemyParty[i] = trainer.genPartyMember(i, level, isDoubleTrainer, false);
+          });
         } else {
-          rarityslot[0] = e;
+          battle.enemyLevels?.forEach((level, i) => {
+            const hasOffsetIndex = Object.hasOwn(config.partyMemberFuncs, i - template.size);
+            const hasNormalIndex = Object.hasOwn(config.partyMemberFuncs, i);
+            if (hasOffsetIndex || hasNormalIndex) {
+              battle.enemyParty[i] = trainer.genPartyMember(
+                hasNormalIndex ? i : i - template.size,
+                level,
+                isDoubleTrainer,
+                true,
+              );
+            } else {
+              leftoverIndices.push(i);
+            }
+          });
+          for (const i of leftoverIndices) {
+            battle.enemyParty[i] = trainer.genPartyMember(i, battle.enemyLevels![i], isDoubleTrainer, false);
+          }
+        }
+      } else {
+        battle.enemyLevels?.forEach((level, i) => {
+          rarityslot[0] = i;
           const enemySpecies = globalScene.randomSpecies(battle.waveIndex, level, true);
-          battle.enemyParty[e] = globalScene.addEnemyPokemon(
+          battle.enemyParty[i] = globalScene.addEnemyPokemon(
             enemySpecies,
             level,
             TrainerSlot.NONE,
@@ -2024,19 +2050,19 @@ function GenerateBattle(nolog: boolean = false, trackTeleport: boolean = true) {
             .slice(0, !battle.double ? 1 : 2)
             .reverse()
             .forEach(playerPokemon => {
-              applyAbAttrs("SyncEncounterNatureAbAttr", { pokemon: playerPokemon, target: battle.enemyParty[e] });
+              applyAbAttrs("SyncEncounterNatureAbAttr", { pokemon: playerPokemon, target: battle.enemyParty[i] });
             });
-        }
+        });
+      }
 
+      battle.enemyParty?.forEach((enemy, i) => {
         if (!nolog) {
-          const enemy = battle.enemyParty[e];
-
           if (enemy) {
             enemy.shiny = true;
             const variant = enemy.generateShinyVariant();
             enemy.shiny = false;
 
-            SaveEncounter(battle, enemy, variant, e)
+            SaveEncounter(battle, enemy, variant, i)
           }
         }
       });

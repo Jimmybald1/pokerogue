@@ -12,6 +12,8 @@ import { getEnumValues } from "#utils/enums";
 import { BattleScene } from "#app/battle-scene";
 import { MessageUiHandler } from "#ui/message-ui-handler";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
+import Phaser from "phaser";
+import { ShowTextOptions } from "#types/ui-types";
 
 export type LogSelectCallback = (key?: string) => void;
 
@@ -33,7 +35,7 @@ export default class LogSelectUiHandler extends MessageUiHandler {
   private sessionSlotsContainerInitialY: number;
 
   constructor() {
-    super(UiMode.LOG_HANDLER);
+    super();
   }
 
   setup() {
@@ -150,8 +152,8 @@ export default class LogSelectUiHandler extends MessageUiHandler {
     }
   }
 
-  showText(text: string, delay?: integer, callback?: (() => void) | null, callbackDelay?: integer, prompt?: boolean, promptDelay?: integer) {
-    super.showText(text, delay, callback, callbackDelay, prompt, promptDelay);
+  showText(text: string, { delay, callback, callbackDelay, prompt, promptDelay }: ShowTextOptions = {}) {
+    super.showText(text, { delay, callback, callbackDelay, prompt, promptDelay });
 
     if (text?.indexOf("\n") === -1) {
       this.saveSlotSelectMessageBox.setSize(318, 28);
