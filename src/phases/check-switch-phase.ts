@@ -81,39 +81,34 @@ export class CheckSwitchPhase extends BattlePhase {
 
     LoggerTools.predictEnemy();
 
-    globalScene.ui.showText(
-      i18next.t("battle:switchQuestion", {
-        pokemonName: this.useName ? getPokemonNameWithAffix(pokemon) : i18next.t("battle:pokemon"),
-      }),
-      null,
-      () => {
-        const options: ConfirmModeConfig = {
-          yesHandler: () => {
+    const options: ConfirmModeConfig = {
+      yesHandler: () => {
             // Yes, I want to Pre-Switch
-            globalScene.ui.setMode(UiMode.MESSAGE);
-            globalScene.phaseManager.unshiftNew("SwitchPhase", SwitchType.INITIAL_SWITCH, this.fieldIndex, false, true);
-            for (let i = 0; i < globalScene.getEnemyField().length; i++) {
-              const pk = globalScene.getEnemyField()[i];
-              pk.toggleFlyout(true);
-              pk.setBattleInfoFlyout("???", "???", "???", "???", 0);
-            }
+        globalScene.ui.setMode(UiMode.MESSAGE);
+        globalScene.phaseManager.unshiftNew("SwitchPhase", SwitchType.INITIAL_SWITCH, this.fieldIndex, false, true);
+        for (let i = 0; i < globalScene.getEnemyField().length; i++) {
+          const pk = globalScene.getEnemyField()[i];
+          pk.toggleFlyout(true);
+          pk.setBattleInfoFlyout("???", "???", "???", "???", 0);
+        }
             
-            this.end();
-          },
-          noHandler: () => {
-            // No, I want to leave my Pokémon as is
-            globalScene.ui.setMode(UiMode.MESSAGE);
-            for (let i = 0; i < globalScene.getEnemyField().length; i++) {
-              const pk = globalScene.getEnemyField()[i];
-              pk.toggleFlyout(true);
-              pk.setBattleInfoFlyout("???", "???", "???", "???", 0);
-            }
-
-            this.end();
-          },
-        };
-        globalScene.ui.setMode(UiMode.CONFIRM, options);
+        this.end();
       },
-    );
+      noHandler: () => {
+            // No, I want to leave my Pokémon as is
+        globalScene.ui.setMode(UiMode.MESSAGE);
+        for (let i = 0; i < globalScene.getEnemyField().length; i++) {
+          const pk = globalScene.getEnemyField()[i];
+          pk.toggleFlyout(true);
+          pk.setBattleInfoFlyout("???", "???", "???", "???", 0);
+        }
+
+        this.end();
+      },
+    };
+    const callback = () => globalScene.ui.setMode(UiMode.CONFIRM, options);
+    const pokemonName = this.useName ? getPokemonNameWithAffix(pokemon) : i18next.t("battle:pokemon");
+
+    globalScene.ui.showText(i18next.t("battle:switchQuestion", { pokemonName }), { callback });
   }
 }

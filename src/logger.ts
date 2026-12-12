@@ -763,7 +763,7 @@ export function getWave(drpd: DRPD, floor: number): Wave {
   }
 
   if (wv == undefined) {
-    globalScene.ui.showText("Failed to retrieve wave\nPress F12 for info", 10000);
+    globalScene.ui.showText("Failed to retrieve wave\nPress F12 for info");
     console.error("Failed to retrieve wave??");
     console.error("this mod i stg");
     console.error("Go yell at @redstonewolf8557 to fix this");
@@ -1820,7 +1820,7 @@ export function InitScouting(charms: number) {
     ScoutingWithoutUI(charms);
   }).catch(err => {
     console.error(err);
-    globalScene.ui.showText("something went wrong, see console error", null);
+    globalScene.ui.showText("something went wrong, see console error");
   });
 }
 
@@ -2006,7 +2006,10 @@ function GenerateBattle(nolog: boolean = false, trackTeleport: boolean = true) {
 
       battle.enemyLevels?.forEach((level, e) => {
         if (battle.battleType === BattleType.TRAINER) {
-          battle.enemyParty[e] = battle.trainer?.genPartyMember(e)!;
+          const trainer = battle.trainer;
+          const config = trainer?.config;
+          const isDoubleTrainer = !!config?.trainerTypeDouble && trainer?.isDouble() && !config.doubleOnly;
+          battle.enemyParty[e] = battle.trainer?.genPartyMember(e, level, isDoubleTrainer ?? false, true)!;
         } else {
           rarityslot[0] = e;
           const enemySpecies = globalScene.randomSpecies(battle.waveIndex, level, true);
@@ -2261,7 +2264,7 @@ export function InitShopScouting(method, itemType: ItemType, isSolo = false, isS
     console.timeEnd('Shop Scouting');
   }).catch(err => {
     console.error(err);
-    globalScene.ui.showText("something went wrong, see console error", null);
+    globalScene.ui.showText("something went wrong, see console error");
   });
 }
 
@@ -2344,7 +2347,7 @@ function ShopScouting(method: number, itemType: ItemType) {
 
   console.log(charmList);
   console.log(`Shop scouting done ${new Date().toLocaleTimeString()}`);
-  globalScene.ui.showText("DONE! Copy the list from the console and refresh the page.", null);
+  globalScene.ui.showText("DONE! Copy the list from the console and refresh the page.");
 }
 
 function CreateLog(pot = 0, suppot = 0, hyppot = 0, maxpot = 0, revive = 0, eth = 0, lure = "", rogueItem = "") {
