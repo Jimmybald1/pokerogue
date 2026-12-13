@@ -278,13 +278,13 @@ export class EvolutionPhase extends Phase {
       );
       if (this.canCancel) {
         this.evolutionHandler.cancelFunc = cancelFunc;
-          LoggerTools.logActions(globalScene.currentBattle.waveIndex, `DO NOT LET ${this.pokemon.name} Evolve`);
       }
       promise.then(completed => {
         if (completed) {
           LoggerTools.logActions(globalScene.currentBattle.waveIndex, `Let ${this.pokemon.name} Evolve`);
           this.handleSuccessEvolution(evolvedPokemon);
         } else {
+          LoggerTools.logActions(globalScene.currentBattle.waveIndex, `DO NOT LET ${this.pokemon.name} Evolve`);
           this.handleFailedEvolution(evolvedPokemon);
         }
       });
@@ -330,6 +330,7 @@ export class EvolutionPhase extends Phase {
       yesHandler: () => {
         globalScene.ui.revertMode();
         this.pokemon.pauseEvolutions = true;
+        LoggerTools.logActions(globalScene.currentBattle.waveIndex, `Pause Evolution for ${this.pokemon.name}` );
         globalScene.ui.showText(
           i18next.t("menu:evolutionsPaused", { pokemonName: this.preEvolvedPokemonName }), //
           { callback: endCallback, callbackDelay: 3000 },
