@@ -1840,7 +1840,7 @@ function ScoutingWithoutUI(charms: number) {
   console.error("Session Imported Date", sessionDate);
   console.error("Starters:", party[0]?.name, party[1]?.name, party[2]?.name, party[3]?.name, party[4]?.name, party[5]?.name);
 
-  const starterConfig = globalScene.gameMode.dailyConfig?.starters;
+  const dailyConfig = globalScene.gameMode.dailyConfig;
   getDailyRunStarters(); // stores starter IDs in StarterIds
   party.forEach((p, i) => {
     p.id = StarterIds[i] ?? 123456789;
@@ -1850,7 +1850,7 @@ function ScoutingWithoutUI(charms: number) {
     p.shiny = false;
     const atlaspath = p.getSpeciesForm().getSpriteAtlasPath(false, p.formIndex);
     const biome = getBiomeEnumName(startingBiome);
-    const forcedVariant = starterConfig ? starterConfig[0].variant : undefined;
+    const forcedVariant = dailyConfig ? p.variant : undefined;
     starters.push(LogFormat(p, 0, i, atlaspath, biome, variant, forcedVariant));
   });
 
