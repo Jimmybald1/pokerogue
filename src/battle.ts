@@ -565,7 +565,6 @@ export class Battle {
     const tempRngCounter = LoggerTools.rngCounter;
 
     const tempBattleSeedState = this.battleSeedState;
-    const tempEnemySwitchCounter = this.enemySwitchCounter;
     const tempRngOffset = globalScene.rngOffset;
     const tempSeedOverride = globalScene.rngSeedOverride;
     const state = Phaser.Math.RND.state();
@@ -580,7 +579,6 @@ export class Battle {
 
     Phaser.Math.RND.state(state);
     this.battleSeedState = tempBattleSeedState;
-    this.enemySwitchCounter = tempEnemySwitchCounter;
     globalScene.rngOffset = tempRngOffset;
     globalScene.rngSeedOverride = tempSeedOverride;
 
