@@ -66,14 +66,19 @@ export class EnemyCommandPhase extends FieldPhase {
 
       if (!enemyPokemon.isTrapped()) {
         const partyMemberScores = trainer.getPartyMemberMatchupScores(enemyPokemon.trainerSlot, true);
+        if (LoggerTools.logRNG) console.log("Party Member Scores", partyMemberScores);
 
         if (partyMemberScores.length > 0) {
           const matchupScores = opponents.map(opp => enemyPokemon.getMatchupScore(opp));
           const matchupScore = matchupScores.reduce((total, score) => (total += score), 0) / matchupScores.length;
+          if (LoggerTools.logRNG) console.log("Own Matchup Score", matchupScore);
 
           const sortedPartyMemberScores = trainer.getSortedPartyMemberMatchupScores(partyMemberScores);
 
           const switchMultiplier = 1 - (battle.enemySwitchCounter ? Math.pow(0.1, 1 / battle.enemySwitchCounter) : 0);
+          if (LoggerTools.logRNG) console.log("Switch Counter", battle.enemySwitchCounter);
+          if (LoggerTools.logRNG) console.log("Switch Multiplier", switchMultiplier);
+          if (LoggerTools.logRNG) console.log("Switch Comparison, party", sortedPartyMemberScores[0][1] * switchMultiplier, "vs, own", matchupScore * (trainer.config.isBoss ? 2 : 3));
 
           if (sortedPartyMemberScores[0][1] * switchMultiplier >= matchupScore * (trainer.config.isBoss ? 2 : 3)) {
             const index = trainer.getNextSummonIndex(enemyPokemon.trainerSlot, partyMemberScores);
@@ -87,8 +92,6 @@ export class EnemyCommandPhase extends FieldPhase {
 
             console.log(enemyPokemon.name + " selects:", "Switch to " + globalScene.getEnemyParty()[index].name);
 
-            battle.enemySwitchCounter++;
-
             LoggerTools.enemyPlan[this.fieldIndex * 2] = "Switching out";
             LoggerTools.enemyPlan[this.fieldIndex * 2 + 1] = "→ " + globalScene.getEnemyParty()[index].name;
 
@@ -99,6 +102,8 @@ export class EnemyCommandPhase extends FieldPhase {
             if (this.simulated) {
               return;
             }
+
+            battle.enemySwitchCounter++;
 
             return this.end();
           }
