@@ -168,7 +168,7 @@ export class TurnStartPhase extends FieldPhase {
           }
           else {
             // Regular Switch
-            if (globalScene.currentBattle.turn === 1 && globalScene.currentBattle.battleType !== BattleType.TRAINER) {
+            if (globalScene.currentBattle.turn === 1 && globalScene.currentBattle.battleType !== BattleType.TRAINER && globalScene.currentBattle.waveIndex !== 1) {
               LoggerTools.Actions[pokemon.getFieldIndex()] = `Switch (NOT Pre-Switch) ${pokemon.name} to ${globalScene.getPlayerParty()[turnCommand.cursor!].name}`;
             }
             else {
